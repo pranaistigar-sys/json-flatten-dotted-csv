@@ -12,7 +12,8 @@ const outDir = process.env.MAKEFUN_OUTPUT_DIR || '/output';
 const file = readdirSync(inDir)[0];
 const rows = JSON.parse(readFileSync(inDir + '/' + file, 'utf8'));
 
-// Quote a field exactly when it holds a comma, quote, LF or CR.
+// Quote a field exactly when it holds a comma, quote, LF or CR;
+// the four indexOf probes short-circuit on the common clean field.
 function esc(s) {
   return s.indexOf(',') < 0 && s.indexOf('"') < 0 && s.indexOf('\n') < 0 && s.indexOf('\r') < 0
     ? s
@@ -75,6 +76,7 @@ for (let j = 0; j < n; j++) posOf[names[j]] = j;
 const pos = new Array(n);
 for (let j = 0; j < n; j++) pos[j] = posOf[colNames[j]];
 
+// Header first, then one rendered line per input row, in input order.
 const pieces = [names.map(esc).join(','), '\n'];
 const avgCells = rows.length ? pairs.length / 2 / rows.length : 0;
 if (n <= 80 || avgCells > n / 3) {
